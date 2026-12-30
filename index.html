@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Shae Chess">
+  <meta name="theme-color" content="#171310">
+  <title>Shae Chess</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-walnut">
+  <div id="app" class="app-shell">
+    <header id="topbar" class="topbar">
+      <div class="brand-group">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path d="M12 2L12 6M9.5 4L14.5 4M8.5 9C8.5 7.2 10.4 6.5 12 7.8C13.6 6.5 15.5 7.2 15.5 9C17.8 9 19.2 10.8 18.6 13.4C18.1 15.4 16.5 16.6 16 17.5L16.5 20L7.5 20L8 17.5C7.5 16.6 5.9 15.4 5.4 13.4C4.8 10.8 6.2 9 8.5 9Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-title">Shae Chess</span>
+        <button id="offline-pill" type="button" class="status-pill" aria-label="Offline status">
+          <span class="status-dot"></span>
+          <span id="offline-pill-text">Ready</span>
+        </button>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sound" type="button" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="17" height="17">
+            <path d="M11 5L6 9H3V15H6L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5M18.5 6C21 8.8 21 15.2 18.5 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <svg id="icon-sound-off" class="is-hidden" viewBox="0 0 24 24" width="17" height="17">
+            <path d="M11 5L6 9H3V15H6L11 19V5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M16 9L21 15M21 9L16 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btn-settings" type="button" class="icon-btn" aria-label="Settings and New Game" title="Settings">
+          <svg viewBox="0 0 24 24" width="17" height="17">
+            <path d="M4 7H14M18 7H20M4 12H8M12 12H20M4 17H14M18 17H20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="10" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="16" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </button>
+        <button id="btn-info" type="button" class="icon-btn" aria-label="Offline and Install Guide" title="Install Offline App">
+          <svg viewBox="0 0 24 24" width="17" height="17">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 11V16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="7.8" r="1.1" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="game-main" class="game-main">
+      <section id="opponent-bar" class="player-bar" aria-label="Top player">
+        <div class="player-identity">
+          <span id="opp-badge" class="side-badge side-black" aria-hidden="true"></span>
+          <span id="opp-name" class="player-name">AI &middot; Casual</span>
+          <span id="ai-thinking" class="thinking-badge is-hidden">
+            <span class="thinking-dot"></span>
+            <span class="thinking-text">Thinking</span>
+          </span>
+        </div>
+        <div class="player-meta">
+          <div id="opp-captures" class="captures-strip" aria-label="Captured pieces"></div>
+          <span id="opp-material" class="material-delta"></span>
+          <div id="opp-clock" class="chess-clock is-hidden">05:00</div>
+        </div>
+      </section>
+
+      <section id="board-stage" class="board-stage" aria-label="Chessboard">
+        <div id="review-banner" class="review-banner is-hidden">
+          <span id="review-banner-text">Reviewing</span>
+          <button id="btn-review-live" type="button" class="review-live-btn">Live</button>
+        </div>
+        <div id="board-frame" class="board-frame">
+          <div id="board-container" class="board-container" role="application" aria-label="Chess board">
+            <div id="board-squares" class="board-squares"></div>
+            <div id="board-pieces" class="board-pieces" aria-hidden="true"></div>
+            <canvas id="board-particles" class="board-particles" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="player-bar" class="player-bar" aria-label="Bottom player">
+        <div class="player-identity">
+          <span id="ply-badge" class="side-badge side-white" aria-hidden="true"></span>
+          <span id="ply-name" class="player-name">You</span>
+        </div>
+        <div class="player-meta">
+          <div id="ply-captures" class="captures-strip" aria-label="Captured pieces"></div>
+          <span id="ply-material" class="material-delta"></span>
+          <div id="ply-clock" class="chess-clock is-hidden">05:00</div>
+        </div>
+      </section>
+    </main>
+
+    <nav id="actionbar" class="actionbar" aria-label="Game controls">
+      <button id="btn-new" type="button" class="action-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M12 5V19M5 12H19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        <span>New</span>
+      </button>
+      <button id="btn-undo" type="button" class="action-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M9 14L4 9L9 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 9H14.5C17.8 9 20 11.2 20 14.5C20 17.8 17.8 20 14.5 20H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Undo</span>
+      </button>
+      <button id="btn-hint" type="button" class="action-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M9 18H15M10 21H14M12 3C8.7 3 6 5.7 6 9C6 11.2 7.2 13.1 9 14.2V15.5H15V14.2C16.8 13.1 18 11.2 18 9C18 5.7 15.3 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Hint</span>
+      </button>
+      <button id="btn-flip" type="button" class="action-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M7 16V4M7 4L4 7M7 4L10 7M17 8V20M17 20L14 17M17 20L20 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Flip</span>
+      </button>
+      <button id="btn-moves" type="button" class="action-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path d="M5 7H19M5 12H19M5 17H14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Moves <em id="moves-count" class="moves-badge">0</em></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop is-hidden" aria-hidden="true">
+
+    <!-- Promotion Picker -->
+    <div id="modal-promotion" class="modal-card modal-promo is-hidden" role="dialog" aria-modal="true" aria-label="Promote pawn">
+      <div class="modal-header">
+        <h2 class="modal-title">Promote Pawn</h2>
+      </div>
+      <div id="promo-choices" class="promo-choices"></div>
+    </div>
+
+    <!-- New Game / Settings Sheet -->
+    <div id="modal-settings" class="modal-card modal-sheet is-hidden" role="dialog" aria-modal="true" aria-label="Game Settings">
+      <div class="modal-header">
+        <h2 class="modal-title">Game &amp; Settings</h2>
+        <button id="btn-settings-close" type="button" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-label">Mode</div>
+          <div class="seg-row" id="opt-mode">
+            <button type="button" class="seg-btn" data-val="ai">vs AI</button>
+            <button type="button" class="seg-btn" data-val="pass">Pass &amp; Play</button>
+          </div>
+        </div>
+
+        <div class="setting-group" id="group-side">
+          <div class="setting-label">Your Side</div>
+          <div class="seg-row" id="opt-side">
+            <button type="button" class="seg-btn" data-val="white">White</button>
+            <button type="button" class="seg-btn" data-val="random">Random</button>
+            <button type="button" class="seg-btn" data-val="black">Black</button>
+          </div>
+        </div>
+
+        <div class="setting-group" id="group-diff">
+          <div class="setting-label">AI Strength</div>
+          <div class="seg-row seg-row-4" id="opt-diff">
+            <button type="button" class="seg-btn" data-val="beginner">Beginner</button>
+            <button type="button" class="seg-btn" data-val="casual">Casual</button>
+            <button type="button" class="seg-btn" data-val="club">Club</button>
+            <button type="button" class="seg-btn" data-val="master">Master</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Time Control</div>
+          <div class="seg-row seg-row-5" id="opt-time">
+            <button type="button" class="seg-btn" data-val="0+0">Untimed</button>
+            <button type="button" class="seg-btn" data-val="1+1">1+1</button>
+            <button type="button" class="seg-btn" data-val="3+2">3+2</button>
+            <button type="button" class="seg-btn" data-val="5+0">5+0</button>
+            <button type="button" class="seg-btn" data-val="10+0">10+0</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Board Theme</div>
+          <div class="seg-row" id="opt-theme">
+            <button type="button" class="seg-btn" data-val="walnut">Walnut</button>
+            <button type="button" class="seg-btn" data-val="obsidian">Obsidian</button>
+            <button type="button" class="seg-btn" data-val="emerald">Emerald</button>
+          </div>
+        </div>
+
+        <div class="setting-toggles">
+          <label class="toggle-row" for="chk-sound">
+            <span class="toggle-label">Sound Effects</span>
+            <input id="chk-sound" type="checkbox" class="toggle-input">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+          <label class="toggle-row" for="chk-autoflip">
+            <span class="toggle-label">Auto-Flip in Pass &amp; Play</span>
+            <input id="chk-autoflip" type="checkbox" class="toggle-input">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-resume-game" type="button" class="btn-secondary">Resume</button>
+        <button id="btn-start-game" type="button" class="btn-primary">Start New Game</button>
+      </div>
+    </div>
+
+    <!-- Move History & Review Modal -->
+    <div id="modal-moves" class="modal-card modal-sheet is-hidden" role="dialog" aria-modal="true" aria-label="Move History">
+      <div class="modal-header">
+        <h2 class="modal-title">Move History</h2>
+        <button id="btn-moves-close" type="button" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="scrubber-bar">
+        <button id="btn-scrub-start" type="button" class="scrub-btn" aria-label="Start position">|&lt;</button>
+        <button id="btn-scrub-prev" type="button" class="scrub-btn" aria-label="Previous move">&lt;</button>
+        <span id="scrub-label" class="scrub-label">Live</span>
+        <button id="btn-scrub-next" type="button" class="scrub-btn" aria-label="Next move">&gt;</button>
+        <button id="btn-scrub-live" type="button" class="scrub-btn scrub-live" aria-label="Jump to Live">Live</button>
+      </div>
+      <div id="moves-list" class="moves-list"></div>
+      <div id="copy-toast" class="copy-toast is-hidden">Copied to clipboard</div>
+      <div class="modal-footer">
+        <button id="btn-copy-fen" type="button" class="btn-secondary">Copy FEN</button>
+        <button id="btn-copy-pgn" type="button" class="btn-primary">Copy PGN</button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="modal-gameover" class="modal-card is-hidden" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="gameover-body">
+        <div id="go-badge" class="go-badge">1 &ndash; 0</div>
+        <h2 id="go-title" class="go-title">White Wins</h2>
+        <p id="go-reason" class="go-reason">Checkmate</p>
+        <p id="go-meta" class="go-meta">0 moves</p>
+      </div>
+      <div class="modal-footer modal-footer-stack">
+        <div class="footer-pair">
+          <button id="btn-go-rematch" type="button" class="btn-primary">Rematch</button>
+          <button id="btn-go-swap" type="button" class="btn-secondary">Swap Sides</button>
+        </div>
+        <button id="btn-go-review" type="button" class="btn-ghost">Review Board</button>
+      </div>
+    </div>
+
+    <!-- Offline / Add to Home Screen Modal -->
+    <div id="modal-info" class="modal-card modal-sheet is-hidden" role="dialog" aria-modal="true" aria-label="Offline and Install Guide">
+      <div class="modal-header">
+        <h2 class="modal-title">Offline &amp; Home Screen</h2>
+        <button id="btn-info-close" type="button" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body info-body">
+        <div class="info-status-box">
+          <div class="info-row">
+            <span class="info-key">Connection</span>
+            <span id="info-net-status" class="info-val">Checking...</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Offline Cache</span>
+            <span id="info-sw-status" class="info-val">Checking...</span>
+          </div>
+        </div>
+        <h3 class="info-subtitle">Install on iPhone / iPad Safari</h3>
+        <ol class="info-steps">
+          <li>Tap Safari&rsquo;s <strong>Share</strong> button (square with upward arrow).</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+          <li>Open <strong>Shae Chess</strong> from your Home Screen for full-screen play, even in Airplane Mode.</li>
+        </ol>
+        <p class="info-note">All Staunton graphics, Web Audio sound synthesis, and AI search run 100% locally on your device.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-info-done" type="button" class="btn-primary">Done</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/pieces.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
