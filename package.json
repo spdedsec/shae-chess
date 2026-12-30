@@ -1,0 +1,10 @@
+{
+  "name": "shae-chess",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-capable chess game built for iPhone 5s iOS 12.5.8 Safari and modern browsers",
+  "scripts": {
+    "test": "node tests/engine.test.js",
+    "check:ios12": "node tests/ios12-compat.test.js"
+  }
+}
