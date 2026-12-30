@@ -668,8 +668,10 @@
 
   function renderActionBar() {
     var histLen = game.getHistory().length;
+    var cannotUndo = (histLen === 0 || isReviewing() ||
+      (settings.mode === 'ai' && humanColor === -1 && histLen === 1 && !aiThinking));
     dom.movesCount.textContent = String(histLen);
-    dom.btnUndo.disabled = (histLen === 0 || isReviewing());
+    dom.btnUndo.disabled = cannotUndo;
     var status = getEffectiveStatus(game);
     dom.btnHint.disabled = (status.over || isReviewing() || !isHumanTurn() || aiThinking);
 
@@ -1565,7 +1567,9 @@
     var reasonMap = {
       checkmate: 'Checkmate',
       stalemate: 'Stalemate',
+      threefold: 'Threefold Repetition',
       repetition: 'Threefold Repetition',
+      insufficient_material: 'Insufficient Material',
       insufficient: 'Insufficient Material',
       'fifty-move': '50-Move Rule',
       fifty_move: '50-Move Rule',
@@ -1701,6 +1705,10 @@
     ShaeChess.Audio.playMove();
     renderAll(true);
     saveState();
+    ensureClockRunning();
+    if (settings.mode === 'ai' && game.turn() !== humanColor) {
+      requestAiMove();
+    }
   }
 
   function flipBoard() {
@@ -1805,20 +1813,27 @@
       updateNetworkAndSwUI();
       return;
     }
-    if ('serviceWorker' in navigator) {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
+        typeof navigator.serviceWorker.register === 'function') {
       swStatusText = 'Installing cache...';
       updateNetworkAndSwUI();
       navigator.serviceWorker.register('./sw.js').then(function (reg) {
         if (reg && reg.active) {
           swStatusText = 'Cached & Ready for Offline';
         } else {
-          swStatusText = 'Cached & Ready for Offline';
+          swStatusText = 'Caching for Offline...';
         }
         updateNetworkAndSwUI();
       }).catch(function () {
         swStatusText = 'Cache unavailable';
         updateNetworkAndSwUI();
       });
+      if (navigator.serviceWorker.ready && typeof navigator.serviceWorker.ready.then === 'function') {
+        navigator.serviceWorker.ready.then(function () {
+          swStatusText = 'Cached & Ready for Offline';
+          updateNetworkAndSwUI();
+        }).catch(function () {});
+      }
     } else {
       swStatusText = 'Service Worker unsupported';
       updateNetworkAndSwUI();
